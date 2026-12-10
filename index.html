@@ -1,32 +1,435 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>www.ivanz.es</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iván Shop</title>
 
-    <link rel="icon" href="">
-    <link rel="stylesheet" href="style.css">
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
 
-    <!-- Google Tag Manager -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=GTM-P6HGJCCG"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-    </script>
-    <!-- Fin Google Tag Manager -->
+body{
+background:#f3f3f3;
+color:#222;
+}
 
+header{
+position:sticky;
+top:0;
+z-index:1000;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px 25px;
+background:rgba(255,255,255,.85);
+backdrop-filter:blur(20px);
+box-shadow:0 2px 10px rgba(0,0,0,.1);
+}
+
+.logo{
+font-size:28px;
+font-weight:bold;
+color:#0067c0;
+}
+
+.carrito-btn{
+background:#0067c0;
+color:white;
+border:none;
+padding:10px 18px;
+border-radius:12px;
+cursor:pointer;
+}
+
+.hero{
+background:linear-gradient(135deg,#0078d4,#00bcf2);
+color:white;
+padding:60px 20px;
+text-align:center;
+}
+
+.hero h1{
+font-size:42px;
+margin-bottom:10px;
+}
+
+.controls{
+display:flex;
+gap:10px;
+padding:20px;
+justify-content:center;
+flex-wrap:wrap;
+}
+
+.controls input,
+.controls select{
+padding:10px;
+border:1px solid #ccc;
+border-radius:10px;
+font-size:16px;
+}
+
+.productos{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:20px;
+padding:20px;
+}
+
+.producto{
+background:white;
+border-radius:20px;
+overflow:hidden;
+box-shadow:0 4px 15px rgba(0,0,0,.08);
+transition:.3s;
+}
+
+.producto:hover{
+transform:translateY(-5px);
+}
+
+.producto img{
+width:100%;
+height:220px;
+object-fit:cover;
+}
+
+.info{
+padding:15px;
+}
+
+.precio{
+font-size:24px;
+font-weight:bold;
+color:#0067c0;
+margin:10px 0;
+}
+
+.btn{
+width:100%;
+border:none;
+padding:10px;
+border-radius:10px;
+background:#0067c0;
+color:white;
+cursor:pointer;
+}
+
+#panel{
+position:fixed;
+top:0;
+right:-400px;
+width:380px;
+height:100%;
+background:white;
+box-shadow:-5px 0 20px rgba(0,0,0,.2);
+padding:20px;
+overflow:auto;
+transition:.3s;
+z-index:2000;
+}
+
+#panel.abierto{
+right:0;
+}
+
+.itemCarrito{
+background:#f5f5f5;
+padding:12px;
+margin:10px 0;
+border-radius:12px;
+}
+
+.quitar{
+margin-top:8px;
+background:#dc3545;
+color:white;
+border:none;
+padding:8px 12px;
+border-radius:8px;
+cursor:pointer;
+}
+
+.vaciar{
+background:#ff6b00;
+color:white;
+border:none;
+padding:10px;
+width:100%;
+border-radius:10px;
+cursor:pointer;
+margin-top:10px;
+}
+
+.cerrar{
+margin-top:10px;
+background:#555;
+color:white;
+border:none;
+padding:10px;
+width:100%;
+border-radius:10px;
+cursor:pointer;
+}
+</style>
 </head>
-
 <body>
-    <div class="contenedor">
-        <h1>¡Bienvenido a mi página web!</h1>
-        <p>Esta es una página creada por Iván Z.</p>
-        <p>¡Gracias por visitarla!</p>
-        <p>Esta web es segura.</p>
-        <img style="width:300px;height:auto;" src="seguro.png" alt="Logo de Iván Z.">
-    </div>
+
+<header>
+<div class="logo">🛒 Iván Shop</div>
+
+<button class="carrito-btn" onclick="abrirCarrito()">
+Carrito (<span id="contador">0</span>)
+</button>
+</header>
+
+<section class="hero">
+<h1>Bienvenido a Iván Shop</h1>
+<p>Tecnología y dispositivos al mejor precio</p>
+</section>
+
+<div class="controls">
+
+<input
+type="text"
+id="buscar"
+placeholder="Buscar producto..."
+oninput="mostrarProductos()">
+
+<select
+id="categoria"
+onchange="mostrarProductos()">
+
+<option value="Todos">Todas las categorías</option>
+<option value="Relojes">Relojes</option>
+<option value="Móviles">Móviles</option>
+<option value="Portátiles">Portátiles</option>
+
+</select>
+
+</div>
+
+<div id="productos" class="productos"></div>
+
+<div id="panel">
+
+<h2>🛒 Carrito</h2>
+
+<div id="listaCarrito"></div>
+
+<h3>Total: <span id="total">0 €</span></h3>
+
+<button class="vaciar" onclick="vaciarCarrito()">
+Vaciar carrito
+</button>
+
+<button class="cerrar" onclick="cerrarCarrito()">
+Cerrar
+</button>
+
+</div>
+
+<script>
+
+const productos = [
+
+{
+nombre:"Xiaomi Watch S4",
+precio:149,
+categoria:"Relojes",
+imagen:"https://picsum.photos/400/250?1"
+},
+
+{
+nombre:"Samsung Galaxy Watch7",
+precio:249,
+categoria:"Relojes",
+imagen:"https://picsum.photos/400/250?2"
+},
+
+{
+nombre:"Xiaomi 15",
+precio:899,
+categoria:"Móviles",
+imagen:"https://picsum.photos/400/250?3"
+},
+
+{
+nombre:"ASUS VivoBook",
+precio:799,
+categoria:"Portátiles",
+imagen:"https://picsum.photos/400/250?4"
+}
+
+];
+
+let carrito =
+JSON.parse(localStorage.getItem("carrito")) || [];
+
+function mostrarProductos(){
+
+const texto =
+document.getElementById("buscar")
+.value
+.toLowerCase();
+
+const categoria =
+document.getElementById("categoria")
+.value;
+
+const contenedor =
+document.getElementById("productos");
+
+contenedor.innerHTML = "";
+
+productos
+.filter(producto => {
+
+const coincideTexto =
+producto.nombre
+.toLowerCase()
+.includes(texto);
+
+const coincideCategoria =
+categoria === "Todos" ||
+producto.categoria === categoria;
+
+return coincideTexto &&
+coincideCategoria;
+
+})
+.forEach(producto => {
+
+contenedor.innerHTML += `
+<div class="producto">
+
+<img src="${producto.imagen}" alt="${producto.nombre}">
+
+<div class="info">
+
+<h3>${producto.nombre}</h3>
+
+<p>${producto.categoria}</p>
+
+<div class="precio">
+${producto.precio} €
+</div>
+
+<button class="btn"
+onclick="agregarCarrito('${producto.nombre}',${producto.precio})">
+Añadir al carrito
+</button>
+
+</div>
+</div>`;
+});
+}
+
+function guardarCarrito(){
+
+localStorage.setItem(
+"carrito",
+JSON.stringify(carrito)
+);
+
+}
+
+function agregarCarrito(nombre,precio){
+
+carrito.push({
+nombre,
+precio
+});
+
+guardarCarrito();
+actualizarCarrito();
+
+}
+
+function eliminarProducto(indice){
+
+carrito.splice(indice,1);
+
+guardarCarrito();
+actualizarCarrito();
+
+}
+
+function actualizarCarrito(){
+
+const lista =
+document.getElementById("listaCarrito");
+
+lista.innerHTML = "";
+
+let total = 0;
+
+carrito.forEach((producto,indice)=>{
+
+total += producto.precio;
+
+lista.innerHTML += `
+<div class="itemCarrito">
+
+${producto.nombre}<br>
+
+<b>${producto.precio} €</b><br>
+
+<button
+class="quitar"
+onclick="eliminarProducto(${indice})">
+
+❌ Quitar
+
+</button>
+
+</div>`;
+});
+
+document.getElementById("total")
+.textContent = total + " €";
+
+document.getElementById("contador")
+.textContent = carrito.length;
+
+}
+
+function vaciarCarrito(){
+
+carrito = [];
+
+guardarCarrito();
+actualizarCarrito();
+
+}
+
+function abrirCarrito(){
+
+document
+.getElementById("panel")
+.classList
+.add("abierto");
+
+}
+
+function cerrarCarrito(){
+
+document
+.getElementById("panel")
+.classList
+.remove("abierto");
+
+}
+
+mostrarProductos();
+actualizarCarrito();
+
+</script>
+
 </body>
 </html>
