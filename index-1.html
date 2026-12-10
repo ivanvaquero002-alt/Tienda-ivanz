@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Nexora Accessories</title>
+
+<style>
+
+:root{
+--principal:#2563eb;
+--fondo:#f5f7fb;
+--tarjeta:#ffffff;
+--texto:#222;
+}
+
+.dark{
+--fondo:#111827;
+--tarjeta:#1f2937;
+--texto:#fff;
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,sans-serif;
+}
+
+body{
+background:var(--fondo);
+color:var(--texto);
+transition:.3s;
+}
+
+header{
+position:sticky;
+top:0;
+z-index:100;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px;
+background:var(--tarjeta);
+box-shadow:0 2px 10px rgba(0,0,0,.1);
+}
+
+.logo{
+font-size:22px;
+font-weight:bold;
+color:var(--principal);
+}
+
+.icons{
+display:flex;
+gap:15px;
+font-size:22px;
+cursor:pointer;
+}
+
+.hero{
+padding:60px 20px;
+text-align:center;
+background:linear-gradient(135deg,#2563eb,#06b6d4);
+color:white;
+}
+
+.hero h1{
+font-size:2rem;
+margin-bottom:10px;
+}
+
+.hero p{
+margin-bottom:20px;
+}
+
+.boton{
+display:inline-block;
+padding:12px 20px;
+background:white;
+color:black;
+text-decoration:none;
+border-radius:10px;
+font-weight:bold;
+}
+
+.contenedor{
+padding:20px;
+}
+
+input{
+width:100%;
+padding:14px;
+border-radius:10px;
+border:1px solid #ccc;
+margin-bottom:20px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+}
+
+.card{
+background:var(--tarjeta);
+padding:15px;
+border-radius:15px;
+box-shadow:0 5px 15px rgba(0,0,0,.08);
+}
+
+.card img{
+width:100%;
+height:180px;
+object-fit:cover;
+border-radius:10px;
+}
+
+.card h3{
+margin-top:10px;
+}
+
+.precio{
+color:var(--principal);
+font-size:20px;
+font-weight:bold;
+margin:10px 0;
+}
+
+.botones{
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+}
+
+.card button,
+.card a{
+flex:1;
+border:none;
+padding:10px;
+border-radius:8px;
+cursor:pointer;
+text-decoration:none;
+text-align:center;
+font-size:14px;
+}
+
+.favorito{
+background:#ff4081;
+color:white;
+}
+
+.carrito{
+background:#2563eb;
+color:white;
+}
+
+.whatsapp{
+background:#25D366;
+color:white;
+}
+
+.panel{
+padding:20px;
+margin:20px;
+background:var(--tarjeta);
+border-radius:15px;
+}
+
+footer{
+margin-top:40px;
+padding:30px;
+text-align:center;
+background:var(--tarjeta);
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<div class="logo">
+Nexora Accessories
+</div>
+
+<div class="icons">
+🌙 <span id="contadorFav">0</span>❤️
+<span id="contadorCarrito">0</span>🛒
+</div>
+
+</header>
+
+<section class="hero">
+<h1>Nexora Accessories</h1>
+<p>Tecnología y accesorios al mejor precio</p>
+
+<a href="#productos" class="boton">
+Ver catálogo
+</a>
+</section>
+
+<div class="contenedor">
+
+<input
+type="text"
+id="buscar"
+placeholder="Buscar productos...">
+
+<div id="productos" class="grid"></div>
+
+</div>
+
+<div class="panel">
+
+<h2>🛒 Carrito</h2>
+
+<div id="listaCarrito"></div>
+
+<h3 style="margin-top:15px">
+Total: <span id="total">0€</span>
+</h3>
+
+</div>
+
+<footer>
+
+<h3>Nexora Accessories</h3>
+
+<p>Contacto por WhatsApp</p>
+
+<p>+34 679 00 91 70</p>
+
+</footer>
+
+<script>
+
+const productos=[
+
+{
+id:1,
+nombre:"Redmi Watch 6",
+precio:89.99,
+imagen:"https://picsum.photos/300?1"
+},
+
+{
+id:2,
+nombre:"Xiaomi Smart Band",
+precio:39.99,
+imagen:"https://picsum.photos/300?2"
+},
+
+{
+id:3,
+nombre:"Power Bank 10000mAh",
+precio:19.99,
+imagen:"https://picsum.photos/300?3"
+},
+
+{
+id:4,
+nombre:"Auriculares Bluetooth",
+precio:29.99,
+imagen:"https://picsum.photos/300?4"
+},
+
+{
+id:5,
+nombre:"Cargador USB-C",
+precio:12.99,
+imagen:"https://picsum.photos/300?5"
+},
+
+{
+id:6,
+nombre:"Funda Xiaomi",
+precio:9.99,
+imagen:"https://picsum.photos/300?6"
+}
+
+];
+
+let carrito=
+JSON.parse(localStorage.getItem("carrito"))||[];
+
+let favoritos=
+JSON.parse(localStorage.getItem("favoritos"))||[];
+
+const contenedor=
+document.getElementById("productos");
+
+function mostrar(lista){
+
+contenedor.innerHTML="";
+
+lista.forEach(p=>{
+
+contenedor.innerHTML+=`
+
+<div class="card">
+
+<img src="${p.imagen}">
+
+<h3>${p.nombre}</h3>
+
+<div class="precio">
+${p.precio.toFixed(2)}€
+</div>
+
+<div class="botones">
+
+<button class="favorito"
+onclick="addFav(${p.id})">
+❤️
+</button>
+
+<button class="carrito"
+onclick="addCarrito(${p.id})">
+🛒
+</button>
+
+<a class="whatsapp"
+target="_blank"
+href="https://wa.me/34679009170?text=Hola,%20quiero%20comprar%20${encodeURIComponent(p.nombre)}">
+WhatsApp
+</a>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+}
+
+function addFav(id){
+
+favoritos.push(id);
+
+localStorage.setItem(
+"favoritos",
+JSON.stringify(favoritos)
+);
+
+actualizar();
+
+}
+
+function addCarrito(id){
+
+const producto=
+productos.find(
+p=>p.id===id
+);
+
+carrito.push(producto);
+
+localStorage.setItem(
+"carrito",
+JSON.stringify(carrito)
+);
+
+actualizar();
+
+}
+
+function actualizar(){
+
+document.getElementById(
+"contadorFav"
+).textContent=favoritos.length;
+
+document.getElementById(
+"contadorCarrito"
+).textContent=carrito.length;
+
+let total=0;
+
+const lista=
+document.getElementById(
+"listaCarrito"
+);
+
+lista.innerHTML="";
+
+carrito.forEach(p=>{
+
+total+=p.precio;
+
+lista.innerHTML+=`
+<p>
+${p.nombre}
+- ${p.precio.toFixed(2)}€
+</p>
+`;
+});
+
+document.getElementById(
+"total"
+).textContent=
+total.toFixed(2)+"€";
+
+}
+
+document
+.querySelector(".icons")
+.addEventListener("click",()=>{
+
+document.body.classList.toggle("dark");
+
+});
+
+document
+.getElementById("buscar")
+.addEventListener("input",e=>{
+
+const texto=
+e.target.value.toLowerCase();
+
+const filtrados=
+productos.filter(p=>
+p.nombre.toLowerCase()
+.includes(texto)
+);
+
+mostrar(filtrados);
+
+});
+
+mostrar(productos);
+
+actualizar();
+
+</script>
+
+</body>
+</html>
